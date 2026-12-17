@@ -1,0 +1,255 @@
+:root {
+    font-family: sans-serif;
+    user-select: none;
+
+    --border-color: #dce;
+    --fold-color: #eef;
+    --heading-color: #404;
+    --shade-color: #808;
+
+    --armed-bg-color: #fee;
+    --disarmed-bg-color: #efe;
+    --unknown-bg-color: #eee;
+}
+
+body {
+    position: relative;
+    margin: 0;
+}
+
+heading {
+    color: var(--heading-color);
+    font-size: 200%;
+    font-weight: bold;
+    img { vertical-align: bottom }
+}
+
+details {
+    summary {
+        cursor: pointer;
+        list-style: none;
+
+        &::after {
+            display: inline-block;
+            content: '';
+            border: solid var(--heading-color);
+            border-width: 0 0.25ex 0.25ex 0;
+            padding: 0.5ex;
+            margin: 0 0 0.5ex 1ex;
+            transform: rotate(45deg);
+        }
+    }
+
+    &[open] > summary::after {
+        transform: translateY(0.5ex) rotate(-135deg);
+    }
+}
+
+nav {
+    z-index: 1;
+    position: sticky;
+    top: 0;
+
+    background: rgba(75% 60% 100% / .50);
+    backdrop-filter: blur(4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+    display: flex;
+    flex-wrap: wrap;
+
+    padding: 1ex;
+    > * { margin-right: 1ex }
+
+    summary {
+        background: rgba(100% 100% 100% / .80);
+        padding: 1ex;
+    }
+}
+
+nav > details {
+    position: relative;
+
+    > form {
+        position: absolute;
+        padding: 1ex;
+        width: max-content;
+
+        background: white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        border: 1px solid var(--border-color);
+    }
+}
+
+form {
+    table {
+        border-spacing: 0.5ex;
+        label[for] {
+            display: block;
+            text-align: right;
+        }
+    }
+}
+
+input, button {
+    border: 1px solid var(--border-color);
+    padding: 1ex;
+    font-size: 100%;
+}
+
+button { background: var(--fold-color) }
+
+label { margin: 0.5ex }
+
+slider {
+    display: inline-block;
+    position: relative;
+    vertical-align: text-top;
+
+    width: 3ex;
+    height: 1.5ex;
+    background: green;
+    border: 0.3ex solid green;
+    border-radius: 0.5ex;
+
+    &::before {
+        display: inline-block;
+        content: '';
+        width: 1.5ex;
+        height: 1.5ex;
+        background: white;
+        border-radius: 0.25ex;
+        vertical-align: top;
+    }
+
+    &[checked] {
+        background: red;
+        border-color: red;
+        &::before { margin-left: 1.5ex }
+    }
+
+    &[disabled] {
+        background: lightgrey;
+        border-color: lightgrey;
+    }
+}
+
+input[type="checkbox"] {
+    display: inline-block;
+    appearance: none;
+
+    background: var(--shade-color);
+    border-radius: 1ex;
+    padding: 0.25ex;
+    margin: 0;
+
+    font-size: 100%;
+
+    &::before, &::after {
+        display: inline-block;
+        margin: 0.25ex;
+        padding: 0.5ex;
+        border-radius: 0.5ex;
+        color: var(--heading-color);
+    }
+
+    &::before { content: attr(false) }
+    &::after { content: attr(true) }
+
+    &:not(:checked)::before {
+        background: rgba(100% 100% 100% / 0.9);
+        color: var(--heading-color);
+        font-weight: bold;
+    }
+    &:checked::after {
+        background: rgba(100% 100% 100% / 0.9);
+        color: var(--heading-color);
+        font-weight: bold;
+    }
+}
+
+red { color: red }
+green { color: green }
+
+nav {
+    *.success, *.authenticated { color: green }
+    *.unauthenticated { color: red }
+    *.twofa { color: orange }
+}
+
+main {
+    details, section {
+        border: 1px solid var(--border-color);
+
+        summary, header { padding: 1ex; }
+
+        summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--heading-color);
+
+            &::after {
+                position: relative;
+                right: 0;
+            }
+
+            output {
+                display: inline-block;
+                flex-basis: 100%;
+            }
+        }
+    }
+
+    details {
+        padding: 1ex;
+        background: var(--unknown-bg-color);
+        & > summary { font-size: 150% }
+    }
+
+    details:has(slider.arm:not([checked])) {
+        background: var(--disarmed-bg-color);
+    }
+    details:has(slider.arm[checked]) {
+        background: var(--armed-bg-color);
+    }
+
+    section {
+        display: inline-block;
+        position: relative;
+
+        background: white;
+        border-radius: 1ex;
+        box-shadow: 0 1ex 3ex rgba(0, 0, 0, 0.15);
+        overflow: clip;
+
+        margin: 1ex;
+        max-width: calc(33vw - 3ex);
+        min-width: 22em;
+        img { max-width: 100% }
+
+        & > header {
+            position: absolute;
+            font-size: 125%;
+            color: white;
+            text-shadow: 0 0 0.5ex rgba(0, 0, 0, 0.8);
+        }
+
+        ul {
+            list-style: none;
+            margin: 0 0.5ex;
+            padding: 0.5ex;
+
+            li {
+                display: inline-block;
+            }
+        }
+    }
+}
+
+body:has(input[type=checkbox][name=unit]:not(:checked)) {
+    celsius { display: none }
+}
+
+body:has(input[type=checkbox][name=unit]:checked) {
+    fahrenheit { display: none }
+}

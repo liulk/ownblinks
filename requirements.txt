@@ -1,0 +1,3 @@
+blinkpy
+fastapi[standard]
+aiohttp

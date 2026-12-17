@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OwnBlinks</title>
+<link rel="stylesheet" href="style.css"></link>
+
+<script defer src="https://unpkg.com/htmx.org@2.0.4"></script>
+<script defer src="https://unpkg.com/htmx-ext-client-side-templates@2.0.0/client-side-templates.js"></script>
+<script defer src="https://unpkg.com/mustache@latest"></script>
+
+<nav>
+  <heading>
+    <img src="ownblinks.svg" style="width: 1lh"></img>
+    OwnBlinks
+  </heading>
+  <details name="nav">
+    <summary>Login</summary>
+    <form id="login" action="/auth/login" method="POST"
+      hx-ext="client-side-templates"
+      hx-post="/auth/login" hx-target="#login-response"
+      hx-disabled-element="find button[type=submit]"
+      hx-indicator="#login-indicator"
+      mustache-template="login-response-tmpl">
+      <table>
+        <tr>
+          <td colspan="2">Initial login if no saved credential file exists.</td>
+        </tr>
+        <tr>
+          <td><label for="username">Username</label></td>
+          <td><input type="text" id="username" name="username" required placeholder="Blink username"></input></td>
+        </tr>
+        <tr>
+          <td><label for="password">Password</label></td>
+          <td><input type="password" id="password" name="password" required placeholder="Blink password"></input></td>
+        </tr>
+        <tr>
+          <td>
+            <button type="submit">
+              Submit
+            </button>
+            <span id="login-indicator" class="htmx-indicator">...</span>
+          </td>
+          <td>
+            <output id="login-response"></output>
+          </td>
+        </tr>
+      </table>
+
+      <template id="login-response-tmpl">
+        <div class="{{status}}">
+          {{status}}
+          {{#twofa}}
+          <span>Submit the PIN sent to your email <a href="#twofa">here</a></span>
+          {{/twofa}}
+        </div>
+      </template>
+    </form>
+  </details>
+
+  <details name="nav">
+    <summary>2FA</summary>
+    <form id="twofa" action="/auth/2fa" method="POST"
+      hx-ext="client-side-templates"
+      hx-post="/auth/2fa" hx-target="#twofa-response"
+      hx-disabled-element="find button[type=submit]"
+      hx-indicator="#twofa-indicator"
+      mustache-template="twofa-response-tmpl">
+      <table>
+        <tr><td colspan="3">
+            Complete 2FA verification and persist session tokens.
+        </td></tr>
+        <tr>
+          <td><label for="code">Code</label></td>
+          <td><input type="text" name="code" required placeholder="Code from email"></input></td>
+          <td>
+            <button type="submit">Submit</button>
+            <span id="twofa-indicator" class="htmx-indicator">...</span>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <output id="twofa-response"></output>
+          </td>
+        </tr>
+      </table>
+
+      <template id="twofa-response-tmpl">
+        <div class="{{status}}">{{status}}</div>
+      </template>
+    </form>
+  </details>
+
+  <div hx-ext="client-side-templates">
+    <div hx-get="/health" mustache-template="health-tmpl"
+      hx-trigger="load, auth from:body"></div>
+    <template id="health-tmpl">
+      <summary class="{{status}}">{{message}}</summary>
+    </template>
+  </div>
+
+  <div>
+    <input type="checkbox" name="unit"
+      title="Display temperature unit."
+      false="°F" true="°C" checked></input>
+  </div>
+</nav>
+
+<main hx-ext="client-side-templates">
+  <article hx-get="/cameras" mustache-template="cameras-tmpl"
+    hx-trigger="load, auth from:body">
+  </article>
+  <template id="region-tmpl">
+    👤 {{num_inregion}}
+    {{#armed}}<slider class="arm" checked></slider> <red>Armed</red>{{/armed}}
+    {{#disarmed}}<slider class="arm"></slider> <green>Disarmed</green>{{/disarmed}}
+    {{#unknown}}<slider class="arm" disabled></slider>{{/unknown}}
+  </template>
+  <template id="cameras-tmpl">
+    {{#.}}
+    <details id="sync-{{network_id}}" hx-preserve open>
+      <summary>
+        <div>
+          {{name}}
+          <output hx-get="/region/{{name}}" mustache-template="region-tmpl"
+            hx-trigger="load, every 5s">
+          </output>
+        </div>
+      </summary>
+      {{#cameras}}
+      <section id="camera-{{id}}">
+        <header>{{name}}</header>
+        <img draggable="false" src="/cameras/{{name}}/thumbnail"></img>
+        <ul>
+          <li>🔋 {{battery}}</li>
+          <li>🌡️
+            <fahrenheit>{{fahrenheit}} ℉</fahrenheit>
+            <celsius>{{celsius}} ℃</celsius>
+          </li>
+          <li>🚦 {{motion_enabled}}</li>
+          <li>🚨 {{motion_detected}}</li>
+        </ul>
+      </section>
+      {{/cameras}}
+    </details>
+    {{/.}}
+  </template>
+</main>
